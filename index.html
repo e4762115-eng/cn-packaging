@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CN Packaging — Control de Implementos de Limpieza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root {
+  --bg: #080d18;
+  --panel: #0f1623;
+  --card: #141e2e;
+  --card2: #1a2540;
+  --border: rgba(99,179,237,0.12);
+  --border2: rgba(99,179,237,0.22);
+  --accent: #63b3ed;
+  --accent2: #4299e1;
+  --green: #48bb78;
+  --yellow: #ecc94b;
+  --red: #fc8181;
+  --orange: #f6ad55;
+  --muted: #718096;
+  --text: #e2e8f0;
+  --title: #f7fafc;
+  --font-display: 'Rajdhani', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:14px;min-height:100vh}
+
+/* TOPBAR */
+.topbar{background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:52px;position:sticky;top:0;z-index:50}
+.logo{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:10px;letter-spacing:.5px}
+.logo small{font-size:11px;color:var(--muted);font-weight:400;font-family:var(--font-body)}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.clock{font-family:var(--font-mono);font-size:12px;color:var(--muted)}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.notif-btn{background:rgba(252,129,129,.1);border:1px solid rgba(252,129,129,.25);color:var(--red);border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:var(--font-body);display:flex;align-items:center;gap:5px}
+
+/* NAV */
+.nav{background:var(--panel);border-bottom:1px solid var(--border);display:flex;padding:0 24px;overflow-x:auto;gap:0}
+.nav::-webkit-scrollbar{height:3px}
+.nav::-webkit-scrollbar-track{background:transparent}
+.nav::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.nav-btn{padding:12px 18px;font-size:12px;font-weight:500;color:var(--muted);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:var(--font-body);display:flex;align-items:center;gap:6px;transition:color .2s}
+.nav-btn.on{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-btn:hover:not(.on){color:var(--text)}
+.nbadge{background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:20px;padding:1px 5px}
+
+/* LAYOUT */
+.page{display:none;padding:20px 24px;max-width:1400px;margin:0 auto}
+.page.on{display:block}
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+@media(max-width:700px){.g2,.g3{grid-template-columns:1fr}}
+
+/* KPI CARDS */
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+.kpi::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.kpi.g{color:var(--green)} .kpi.g::after{background:var(--green)}
+.kpi.y::after{background:var(--yellow)}
+.kpi.r::after{background:var(--red)}
+.kpi-l{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:6px}
+.kpi-v{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--title);line-height:1}
+.kpi-s{font-size:11px;color:var(--muted);margin-top:5px}
+.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.tag-g{background:rgba(72,187,120,.12);color:var(--green)}
+.tag-y{background:rgba(236,201,75,.12);color:var(--yellow)}
+.tag-r{background:rgba(252,129,129,.12);color:var(--red)}
+.tag-b{background:rgba(99,179,237,.12);color:var(--accent)}
+
+/* PANELS */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px}
+.ptitle{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+
+/* TABLE */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px;padding:7px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:500}
+.tbl td{padding:9px 10px;border-bottom:1px solid rgba(99,179,237,.05)}
+.tbl tr:hover td{background:rgba(99,179,237,.03)}
+.pill{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.p-g{background:rgba(72,187,120,.12);color:var(--green)}
+.p-y{background:rgba(236,201,75,.12);color:var(--yellow)}
+.p-r{background:rgba(252,129,129,.12);color:var(--red)}
+.p-b{background:rgba(99,179,237,.12);color:var(--accent)}
+.cdot{width:11px;height:11px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.15);vertical-align:middle;margin-right:4px}
+
+/* BAR */
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.blabel{width:100px;font-size:11px;color:var(--muted);text-align:right;flex-shrink:0}
+.btrack{flex:1;background:rgba(255,255,255,.06);border-radius:4px;height:18px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:7px;font-size:11px;font-weight:600;color:#fff;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.b1{background:linear-gradient(90deg,#2b6cb0,#63b3ed)}
+.b2{background:linear-gradient(90deg,#276749,#48bb78)}
+.b3{background:linear-gradient(90deg,#975a16,#ecc94b)}
+.b4{background:linear-gradient(90deg,#9b2c2c,#fc8181)}
+.b5{background:linear-gradient(90deg,#553c9a,#b794f4)}
+
+/* ALERTS */
+.aitem{display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:8px;margin-bottom:8px;font-size:12px}
+.a-r{background:rgba(252,129,129,.08);border:1px solid rgba(252,129,129,.2)}
+.a-y{background:rgba(236,201,75,.08);border:1px solid rgba(236,201,75,.2)}
+.a-b{background:rgba(99,179,237,.08);border:1px solid rgba(99,179,237,.2)}
+.aicon{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.a-r .aicon{background:rgba(252,129,129,.15);color:var(--red)}
+.a-y .aicon{background:rgba(236,201,75,.15);color:var(--yellow)}
+.a-b .aicon{background:rgba(99,179,237,.15);color:var(--accent)}
+
+/* LIFE BAR */
+.lbar{width:100%;height:7px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden;margin-top:5px}
+.lfill{height:100%;border-radius:4px;transition:width .6s}
+
+/* PLANT MAP */
+.plant-wrap{background:#080e1c;border:1px solid var(--border);border-radius:10px;padding:16px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:10px;min-height:400px}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+.pzone{border-radius:9px;padding:13px;border:1px solid;cursor:pointer;transition:transform .15s,box-shadow .15s;min-height:90px}
+.pzone:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.pz-r{background:rgba(252,129,129,.07);border-color:rgba(252,129,129,.3)}
+.pz-g{background:rgba(72,187,120,.07);border-color:rgba(72,187,120,.3)}
+.pz-y{background:rgba(236,201,75,.07);border-color:rgba(236,201,75,.3)}
+.pz-b{background:rgba(99,179,237,.07);border-color:rgba(99,179,237,.3)}
+.pzname{font-family:var(--font-display);font-size:13px;font-weight:700;margin-bottom:6px}
+.pz-r .pzname{color:var(--red)} .pz-g .pzname{color:var(--green)} .pz-y .pzname{color:var(--yellow)} .pz-b .pzname{color:var(--accent)}
+.pzcount{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--title)}
+.mchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.mc{font-size:9px;padding:2px 7px;border-radius:4px;background:rgba(255,255,255,.05);color:var(--muted);cursor:pointer;border:1px solid rgba(255,255,255,.07);transition:all .15s}
+.mc:hover{background:rgba(99,179,237,.15);color:var(--accent);border-color:rgba(99,179,237,.3)}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:200;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.mbox{background:var(--card2);border:1px solid var(--border2);border-radius:14px;padding:22px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto}
+.mbox::-webkit-scrollbar{width:4px} .mbox::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.mtitle{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.mclose{background:rgba(252,129,129,.1);border:1px solid rgba(252,129,129,.2);color:var(--red);border-radius:7px;padding:4px 12px;cursor:pointer;font-size:12px;font-family:var(--font-body)}
+.drow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+.drow:last-child{border:none}
+.dk{color:var(--muted)} .dv{color:var(--text);font-weight:500;text-align:right;max-width:60%}
+
+/* FORMS */
+.fg{margin-bottom:13px}
+.fl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px;display:block}
+.fi,.fs,.fta{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:9px 13px;font-size:13px;color:var(--text);font-family:var(--font-body);transition:border-color .2s}
+.fi:focus,.fs:focus,.fta:focus{outline:none;border-color:var(--accent);background:rgba(99,179,237,.04)}
+.fs option{background:var(--card2)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{border:none;border-radius:8px;padding:10px 20px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-body);transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--accent);color:#081020}
+.btn-p:hover{background:var(--accent2)}
+.btn-s{background:rgba(99,179,237,.1);color:var(--accent);border:1px solid rgba(99,179,237,.25)}
+.btn-s:hover{background:rgba(99,179,237,.18)}
+.btn-d{background:rgba(252,129,129,.1);color:var(--red);border:1px solid rgba(252,129,129,.2)}
+.btn-d:hover{background:rgba(252,129,129,.18)}
+.btnrow{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+/* SEARCH */
+.sbox{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:9px;padding:9px 14px;margin-bottom:14px}
+.sbox input{background:none;border:none;color:var(--text);font-size:13px;flex:1;outline:none;font-family:var(--font-body)}
+.sbox input::placeholder{color:var(--muted)}
+
+/* TIMELINE */
+.tline{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px}
+.tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.ttime{color:var(--muted);font-size:11px;font-family:var(--font-mono);white-space:nowrap}
+
+/* VIDA */
+.vcard{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:13px;margin-bottom:9px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#051a10;padding:12px 20px;border-radius:10px;font-weight:600;font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all .35s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* SCROLLBAR global */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* REPORT CARDS */
+.rcard{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:22px;text-align:center;cursor:pointer;transition:all .2s}
+.rcard:hover{border-color:var(--border2);background:var(--card2)}
+.ricon{font-size:36px;margin-bottom:10px}
+.rtitle{font-family:var(--font-display);font-size:17px;font-weight:700;color:var(--title);margin-bottom:4px}
+.rsub{font-size:11px;color:var(--muted);margin-bottom:14px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <i class="ti ti-atom-2"></i>
+    CN PACKAGING
+    <small>Control de Implementos de Limpieza</small>
+  </div>
+  <div class="topbar-right">
+    <span class="live-dot" title="Sistema activo"></span>
+    <span class="clock" id="clk">--:--:--</span>
+    <button class="notif-btn" onclick="goPage('alertas')">
+      <i class="ti ti-bell"></i>
+      <span id="notif-count">0</span> alertas
+    </button>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn on" onclick="goPage('dashboard')"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
+  <button class="nav-btn" onclick="goPage('inventario')"><i class="ti ti-package"></i> Inventario</button>
+  <button class="nav-btn" onclick="goPage('mapa')"><i class="ti ti-map-2"></i> Mapa de Planta</button>
+  <button class="nav-btn" onclick="goPage('movimientos')"><i class="ti ti-arrows-exchange"></i> Movimientos</button>
+  <button class="nav-btn" onclick="goPage('vida')"><i class="ti ti-clock-hour-3"></i> Vida Útil</button>
+  <button class="nav-btn" onclick="goPage('alertas')"><i class="ti ti-alert-triangle"></i> Alertas <span class="nbadge" id="nav-badge">0</span></button>
+  <button class="nav-btn" onclick="goPage('reportes')"><i class="ti ti-chart-bar"></i> Reportes</button>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div class="page on" id="p-dashboard">
+  <div class="g4" id="kpi-grid"></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ptitle">Consumo por Línea <span style="font-size:10px;color:var(--muted);font-family:var(--font-body);font-weight:400">Implementos asignados</span></div>
+      <div id="bar-lineas"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Alertas Activas</div>
+      <div id="dash-alerts"></div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Inventario General <button class="btn btn-p" style="font-size:11px;padding:5px 14px" onclick="goPage('inventario')"><i class="ti ti-arrow-right"></i> Ver todo</button></div>
+    <table class="tbl" id="dash-table"></table>
+  </div>
+</div>
+
+<!-- ===================== INVENTARIO ===================== -->
+<div class="page" id="p-inventario">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+    <div class="sbox" style="flex:1;min-width:200px;margin:0">
+      <i class="ti ti-search" style="color:var(--muted)"></i>
+      <input type="text" id="inv-search" placeholder="Buscar implemento, color, ubicación, responsable..." oninput="renderInv()">
+    </div>
+    <div style="display:flex;gap:8px">
+      <select class="fs" id="inv-filter-estado" onchange="renderInv()" style="width:130px;padding:8px 10px">
+        <option value="">Todos los estados</option>
+        <option value="disponible">Disponible</option>
+        <option value="en uso">En uso</option>
+        <option value="baja">Baja</option>
+      </select>
+      <button class="btn btn-p" onclick="openAddItem()"><i class="ti ti-plus"></i> Nuevo implemento</button>
+    </div>
+  </div>
+  <div class="g4" id="inv-kpis"></div>
+  <div class="panel">
+    <div class="ptitle">Implementos registrados <span id="inv-count" style="font-size:11px;color:var(--muted);font-weight:400;font-family:var(--font-body)"></span></div>
+    <div style="overflow-x:auto">
+      <table class="tbl">
+        <thead><tr>
+          <th>ID</th><th>Implemento</th><th>Color HACCP</th><th>Stock actual</th><th>Stock mín.</th><th>Ubicación</th><th>Responsable</th><th>Vida útil</th><th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody id="inv-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAPA ===================== -->
+<div class="page" id="p-mapa">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:var(--title)">Mapa Visual de Planta — CN Packaging</div>
+      <div style="font-size:11px;color:var(--muted)">Haz click en una zona o máquina para ver detalles</div>
+    </div>
+    <div style="display:flex;gap:12px;font-size:11px;align-items:center">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block"></span>OK</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--yellow);display:inline-block"></span>Bajo stock</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--red);display:inline-block"></span>Crítico</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:50%;background:var(--accent);display:inline-block"></span>Almacén</span>
+    </div>
+  </div>
+  <div class="plant-wrap">
+    <div style="font-size:10px;color:rgba(99,179,237,.35);font-family:var(--font-mono);margin-bottom:12px">CN PACKAGING S.A. · PLANTA PRINCIPAL · PISO 1</div>
+    <div class="pgrid" id="plant-grid" style="grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto"></div>
+  </div>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn btn-s" onclick="openAddLinea()"><i class="ti ti-plus"></i> Agregar línea/zona</button>
+    <button class="btn btn-d" onclick="openDelLinea()"><i class="ti ti-trash"></i> Eliminar línea</button>
+  </div>
+</div>
+
+<!-- ===================== MOVIMIENTOS ===================== -->
+<div class="page" id="p-movimientos">
+  <div class="g2">
+    <div class="panel">
+      <div class="ptitle"><i class="ti ti-plus-circle" style="margin-right:4px"></i> Registrar Movimiento</div>
+      <div class="fg">
+        <label class="fl">Tipo de movimiento</label>
+        <select class="fs" id="mv-tipo">
+          <option value="Entrega">📦 Entrega a línea</option>
+          <option value="Devolución">↩️ Devolución a almacén</option>
+          <option value="Baja">🗑️ Baja por desgaste</option>
+          <option value="Pérdida">❌ Baja por pérdida</option>
+          <option value="Transferencia">🔄 Transferencia entre líneas</option>
+          <option value="Ajuste Stock">📊 Ajuste de stock</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label class="fl">Implemento</label>
+        <select class="fs" id="mv-item"></select>
+      </div>
+      <div class="fg">
+        <label class="fl">Destino / Línea</label>
+        <select class="fs" id="mv-dest"></select>
+      </div>
+      <div class="fg">
+        <label class="fl">Responsable receptor</label>
+        <select class="fs" id="mv-resp"></select>
+      </div>
+      <div class="fg">
+        <label class="fl">Cantidad</label>
+        <input type="number" class="fi" id="mv-cant" value="1" min="1">
+      </div>
+      <div class="fg">
+        <label class="fl">Comentario (opcional)</label>
+        <input type="text" class="fi" id="mv-comment" placeholder="Motivo, observación...">
+      </div>
+      <button class="btn btn-p" style="width:100%" onclick="registrarMov()"><i class="ti ti-circle-check"></i> Registrar movimiento</button>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Historial de movimientos</div>
+      <div id="mv-timeline"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== VIDA ÚTIL ===================== -->
+<div class="page" id="p-vida">
+  <div class="g4" id="vida-kpis"></div>
+  <div class="g2">
+    <div class="panel">
+      <div class="ptitle">Estado de vida útil por implemento</div>
+      <div id="vida-list"></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Desgaste por área</div>
+      <div id="vida-bars"></div>
+      <div style="margin-top:14px;padding:12px;background:rgba(99,179,237,.06);border-radius:9px;border:1px solid rgba(99,179,237,.14)">
+        <div style="font-size:11px;color:var(--accent);font-weight:600;margin-bottom:6px"><i class="ti ti-cpu"></i> Recomendación del sistema</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6" id="vida-rec">Calculando...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ALERTAS ===================== -->
+<div class="page" id="p-alertas">
+  <div class="g4" id="alert-kpis"></div>
+  <div class="panel">
+    <div class="ptitle">Centro de alertas <span style="font-size:10px;color:var(--muted);font-weight:400;font-family:var(--font-body)" id="alert-time">Actualizando...</span></div>
+    <div id="alerts-list"></div>
+  </div>
+</div>
+
+<!-- ===================== REPORTES ===================== -->
+<div class="page" id="p-reportes">
+  <div class="g3" id="rep-grid"></div>
+  <div class="panel" style="margin-top:4px">
+    <div class="ptitle">Exportar datos del inventario (CSV)</div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Descarga todos los datos del inventario como archivo CSV que puedes abrir en Excel.</p>
+    <button class="btn btn-p" onclick="exportCSV()"><i class="ti ti-download"></i> Descargar inventario en Excel/CSV</button>
+  </div>
+</div>
+
+<!-- ===== MODALS ===== -->
+<!-- Add/Edit Item -->
+<div class="overlay" id="modal-item">
+  <div class="mbox">
+    <div class="mtitle"><span id="mitem-title">Nuevo implemento</span><button class="mclose" onclick="closeModal('modal-item')"><i class="ti ti-x"></i> Cerrar</button></div>
+    <input type="hidden" id="edit-id">
+    <div class="frow">
+      <div class="fg"><label class="fl">Nombre del implemento</label><input type="text" class="fi" id="f-nombre" placeholder="Ej: Trapeador"></div>
+      <div class="fg"><label class="fl">Color HACCP</label>
+        <select class="fs" id="f-color">
+          <option value="Rojo"  data-hex="#fc8181">🔴 Rojo — Carnes/Crudos</option>
+          <option value="Azul"  data-hex="#63b3ed">🔵 Azul — Pescados/Mariscos</option>
+          <option value="Amarillo" data-hex="#ecc94b">🟡 Amarillo — Lácteos</option>
+          <option value="Verde" data-hex="#48bb78">🟢 Verde — Frutas/Verduras</option>
+          <option value="Naranja" data-hex="#f6ad55">🟠 Naranja — Cocidos</option>
+          <option value="Blanco" data-hex="#e2e8f0">⚪ Blanco — Panadería</option>
+          <option value="Morado" data-hex="#b794f4">🟣 Morado — Usos múltiples</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Stock actual</label><input type="number" class="fi" id="f-stock" value="1" min="0"></div>
+      <div class="fg"><label class="fl">Stock mínimo</label><input type="number" class="fi" id="f-min" value="5" min="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Vida útil esperada (días)</label><input type="number" class="fi" id="f-vida" value="30" min="1"></div>
+      <div class="fg"><label class="fl">Días de uso actual</label><input type="number" class="fi" id="f-dias" value="0" min="0"></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Ubicación / Línea</label><select class="fs" id="f-ubic"></select></div>
+      <div class="fg"><label class="fl">Responsable actual</label><select class="fs" id="f-resp"></select></div>
+    </div>
+    <div class="frow">
+      <div class="fg"><label class="fl">Estado</label>
+        <select class="fs" id="f-estado">
+          <option value="disponible">Disponible</option>
+          <option value="en uso">En uso</option>
+          <option value="baja">Baja</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Proveedor</label><input type="text" class="fi" id="f-prov" placeholder="Nombre proveedor"></div>
+    </div>
+    <div class="fg"><label class="fl">Costo unitario ($)</label><input type="number" class="fi" id="f-costo" value="0" min="0" step="0.01"></div>
+    <div class="btnrow">
+      <button class="btn btn-p" onclick="saveItem()" style="flex:1"><i class="ti ti-device-floppy"></i> Guardar</button>
+      <button class="btn btn-d" id="btn-del-item" onclick="deleteItem()" style="display:none"><i class="ti ti-trash"></i> Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Linea -->
+<div class="overlay" id="modal-linea">
+  <div class="mbox">
+    <div class="mtitle">Agregar línea / zona<button class="mclose" onclick="closeModal('modal-linea')"><i class="ti ti-x"></i> Cerrar</button></div>
+    <div class="fg"><label class="fl">Nombre de la zona</label><input type="text" class="fi" id="nl-nombre" placeholder="Ej: Línea 5 — Pasteurización"></div>
+    <div class="fg"><label class="fl">Responsable</label><select class="fs" id="nl-resp"></select></div>
+    <div class="fg"><label class="fl">Estado inicial</label>
+      <select class="fs" id="nl-estado">
+        <option value="g">Verde — OK</option>
+        <option value="y">Amarillo — Bajo stock</option>
+        <option value="r">Rojo — Crítico</option>
+        <option value="b">Azul — Almacén/Especial</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Máquinas (separar con coma)</label><input type="text" class="fi" id="nl-maquinas" placeholder="MAQ-1, MAQ-2, MAQ-3"></div>
+    <div class="btnrow">
+      <button class="btn btn-p" style="flex:1" onclick="saveLinea()"><i class="ti ti-plus"></i> Agregar zona</button>
+    </div>
+  </div>
+</div>
+
+<!-- Del Linea -->
+<div class="overlay" id="modal-del-linea">
+  <div class="mbox">
+    <div class="mtitle">Eliminar línea / zona<button class="mclose" onclick="closeModal('modal-del-linea')"><i class="ti ti-x"></i> Cerrar</button></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">Selecciona la zona que deseas eliminar del mapa.</p>
+    <div class="fg"><label class="fl">Zona a eliminar</label><select class="fs" id="del-linea-sel"></select></div>
+    <div class="btnrow">
+      <button class="btn btn-d" style="flex:1" onclick="deleteLinea()"><i class="ti ti-trash"></i> Eliminar zona</button>
+    </div>
+  </div>
+</div>
+
+<!-- Machine detail -->
+<div class="overlay" id="modal-maq">
+  <div class="mbox">
+    <div class="mtitle" id="maq-title">Máquina<button class="mclose" onclick="closeModal('modal-maq')"><i class="ti ti-x"></i> Cerrar</button></div>
+    <div id="maq-content"></div>
+  </div>
+</div>
+
+<!-- Stock adjust -->
+<div class="overlay" id="modal-stock">
+  <div class="mbox">
+    <div class="mtitle" id="stock-title">Ajustar stock<button class="mclose" onclick="closeModal('modal-stock')"><i class="ti ti-x"></i> Cerrar</button></div>
+    <input type="hidden" id="stock-id">
+    <div class="fg"><label class="fl">Stock actual</label><input type="number" class="fi" id="stock-val" min="0"></div>
+    <div class="fg"><label class="fl">Nota (opcional)</label><input type="text" class="fi" id="stock-nota" placeholder="Motivo del ajuste..."></div>
+    <button class="btn btn-p" style="width:100%" onclick="saveStock()"><i class="ti ti-device-floppy"></i> Guardar stock</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA LAYER (localStorage) ============
+const KEYS = { items:'cn_items', lineas:'cn_lineas', movs:'cn_movs', resps:'cn_resps' };
+
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)||'null'); }catch(e){ return null; } }
+function save(k,v){ localStorage.setItem(k,JSON.stringify(v)); }
+
+// DEFAULT DATA
+const DEFAULT_RESPS = [
+  {id:'r1',nombre:'Responsable L1',linea:'Línea 1'},
+  {id:'r2',nombre:'Responsable L2',linea:'Línea 2'},
+  {id:'r3',nombre:'Supervisor',linea:'Cuarto de Aseo'},
+];
+
+const DEFAULT_LINEAS = [
+  {id:'CA',nombre:'Cuarto de Aseo',estado:'b',resp:'Supervisor',maquinas:[]},
+  {id:'L1',nombre:'Línea 1',estado:'g',resp:'Responsable L1',maquinas:['Despaletizadora L1','Desencajonadora L1','Lavadora de Botellas L1','IBV L1','Llenadora L1','Etiquetadora L1','Encajonadora L1','Paletizadora L1']},
+  {id:'L2',nombre:'Línea 2',estado:'g',resp:'Responsable L2',maquinas:['Despaletizadora L2','Desencajonadora L2','Lavadora de Botellas L2','IBV L2','Llenadora L2','Etiquetadora L2','Encajonadora L2','Paletizadora L2']},
+];
+
+const DEFAULT_ITEMS = [
+  {id:'IMP-001',nombre:'Trapeador',color:'Rojo',hex:'#fc8181',stock:0,min:2,vidaTotal:21,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+  {id:'IMP-002',nombre:'Escobón',color:'Azul',hex:'#63b3ed',stock:0,min:2,vidaTotal:22,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+  {id:'IMP-003',nombre:'Cepillo',color:'Amarillo',hex:'#ecc94b',stock:0,min:2,vidaTotal:30,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+  {id:'IMP-004',nombre:'Recogedor',color:'Verde',hex:'#48bb78',stock:0,min:2,vidaTotal:45,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+  {id:'IMP-005',nombre:'Paño microfibra',color:'Naranja',hex:'#f6ad55',stock:0,min:4,vidaTotal:10,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+  {id:'IMP-006',nombre:'Jalador de agua',color:'Blanco',hex:'#e2e8f0',stock:0,min:2,vidaTotal:60,diasUso:0,ubic:'Cuarto de Aseo',resp:'Supervisor',estado:'disponible',prov:'',costo:0},
+];
+
+const DEFAULT_MOVS = [];
+
+function hoy(){ return new Date().toLocaleDateString('es-EC'); }
+function uid(prefix){ return prefix+'-'+Date.now().toString(36).toUpperCase(); }
+
+// Init
+let items  = load(KEYS.items)  || DEFAULT_ITEMS;
+let lineas = load(KEYS.lineas) || DEFAULT_LINEAS;
+let movs   = load(KEYS.movs)   || DEFAULT_MOVS;
+let resps  = load(KEYS.resps)  || DEFAULT_RESPS;
+
+function persist(){ save(KEYS.items,items); save(KEYS.lineas,lineas); save(KEYS.movs,movs); save(KEYS.resps,resps); }
+
+// ============ HELPERS ============
+function vidaPct(it){ return Math.max(0,Math.min(100,Math.round((1-it.diasUso/it.vidaTotal)*100))); }
+function vidaColor(pct){ return pct>50?'var(--green)':pct>25?'var(--yellow)':'var(--red)'; }
+function stockColor(it){ return it.stock<=it.min?'var(--red)':it.stock<=it.min*1.5?'var(--yellow)':'var(--green)'; }
+function estadoPill(e){ const m={disponible:'p-g',['en uso']:'p-b',baja:'p-b'};const l={disponible:'Disponible',['en uso']:'En uso',baja:'Baja'};return`<span class="pill ${m[e]||'p-b'}">${l[e]||e}</span>`; }
+function alertas(){ 
+  let al=[];
+  items.forEach(it=>{
+    if(it.stock<=it.min) al.push({tipo:'r',icon:'ti-alert-triangle',titulo:`Stock crítico — ${it.nombre} ${it.color}`,desc:`${it.ubic} · ${it.stock} uds / mínimo ${it.min}`,item:it.id});
+    const p=vidaPct(it);
+    if(p<=0) al.push({tipo:'r',icon:'ti-clock-off',titulo:`Vida vencida — ${it.nombre} ${it.color}`,desc:`${it.ubic} · Responsable: ${it.resp} · Dar de baja`,item:it.id});
+    else if(p<=20) al.push({tipo:'y',icon:'ti-hourglass',titulo:`Vida crítica — ${it.nombre} ${it.color}`,desc:`${it.ubic} · Solo ${p}% de vida útil restante`,item:it.id});
+    else if(it.stock>it.min && it.stock<=it.min*1.5) al.push({tipo:'y',icon:'ti-package',titulo:`Bajo stock — ${it.nombre}`,desc:`${it.ubic} · ${it.stock} uds cerca del mínimo ${it.min}`,item:it.id});
+  });
+  return al;
+}
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+function showModal(id){ document.getElementById(id).classList.add('show'); }
+function closeModal(id){ document.getElementById(id).classList.remove('show'); }
+
+// ============ NAV ============
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  const pages=['dashboard','inventario','mapa','movimientos','vida','alertas','reportes'];
+  const i=pages.indexOf(id);
+  if(i>=0) document.querySelectorAll('.nav-btn')[i].classList.add('on');
+  renderPage(id);
+}
+function renderPage(id){
+  const fn={dashboard:renderDash,inventario:renderInv,mapa:renderMapa,movimientos:renderMovs,vida:renderVida,alertas:renderAlertas,reportes:renderReportes};
+  if(fn[id]) fn[id]();
+}
+
+// ============ DASHBOARD ============
+function renderDash(){
+  const al=alertas();
+  // Update badge
+  document.getElementById('notif-count').textContent=al.length;
+  document.getElementById('nav-badge').textContent=al.length;
+  const total=items.reduce((s,i)=>s+i.stock,0);
+  const enUso=items.filter(i=>i.estado==='en uso').length;
+  const criticos=items.filter(i=>i.stock<=i.min).length;
+  const vencidos=items.filter(i=>vidaPct(i)<=0).length;
+  const costo=items.reduce((s,i)=>s+i.costo*i.stock,0);
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi g"><div class="kpi-l">Stock total</div><div class="kpi-v">${total}</div><div class="kpi-s">${items.length} tipos registrados</div></div>
+    <div class="kpi"><div class="kpi-l">En uso</div><div class="kpi-v">${enUso}</div><div class="kpi-s">Implementos activos</div></div>
+    <div class="kpi ${criticos>0?'r':''}"><div class="kpi-l">Stock crítico</div><div class="kpi-v" style="color:${criticos>0?'var(--red)':'var(--green)'}">${criticos}</div><div class="kpi-s">${criticos>0?'<span class="tag tag-r">Reponer urgente</span>':'<span class="tag tag-g">OK</span>'}</div></div>
+    <div class="kpi ${vencidos>0?'r':''}"><div class="kpi-l">Vida vencida</div><div class="kpi-v" style="color:${vencidos>0?'var(--red)':'var(--green)'}">${vencidos}</div><div class="kpi-s">${vencidos>0?'Dar de baja':'Sin vencidos'}</div></div>
+    <div class="kpi"><div class="kpi-l">Valor inventario</div><div class="kpi-v" style="font-size:22px">$${costo.toFixed(0)}</div><div class="kpi-s">Costo total en planta</div></div>
+    <div class="kpi"><div class="kpi-l">Alertas activas</div><div class="kpi-v" style="color:${al.length>0?'var(--red)':'var(--green)'}">${al.length}</div><div class="kpi-s">Pendientes de revisión</div></div>
+  `;
+  // Bar por línea
+  const byLinea={};
+  items.forEach(it=>{ const k=it.ubic||'Sin asignar'; byLinea[k]=(byLinea[k]||0)+it.stock; });
+  const sorted=Object.entries(byLinea).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxV=sorted[0]?sorted[0][1]:1;
+  const cls=['b1','b2','b3','b4','b5','b1'];
+  document.getElementById('bar-lineas').innerHTML=sorted.map(([l,v],i)=>`
+    <div class="brow"><span class="blabel">${l.split('—')[0].trim()}</span><div class="btrack"><div class="bfill ${cls[i]}" style="width:${Math.round(v/maxV*100)}%">${v}</div></div></div>
+  `).join('');
+  // Alerts
+  const top=al.slice(0,4);
+  document.getElementById('dash-alerts').innerHTML=top.length?top.map(a=>`
+    <div class="aitem a-${a.tipo}" style="margin-bottom:8px">
+      <div class="aicon"><i class="ti ${a.icon}"></i></div>
+      <div><div style="font-weight:600;color:var(--${a.tipo==='r'?'red':'yellow'});font-size:12px">${a.titulo}</div>
+      <div style="color:var(--muted);font-size:11px;margin-top:2px">${a.desc}</div></div>
+    </div>`).join(''):'<div style="color:var(--green);font-size:13px;text-align:center;padding:20px"><i class="ti ti-circle-check" style="font-size:24px"></i><br>Sin alertas activas</div>';
+  // Table sample
+  const cols=['Implemento','Color','Stock','Mín','Vida útil','Estado'];
+  document.getElementById('dash-table').innerHTML=`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}<th>Acción</th></tr></thead><tbody>${
+    items.slice(0,8).map(it=>{const p=vidaPct(it);return`<tr>
+      <td><b>${it.nombre}</b></td>
+      <td><span class="cdot" style="background:${it.hex}"></span>${it.color}</td>
+      <td style="color:${stockColor(it)};font-weight:700">${it.stock}</td>
+      <td style="color:var(--muted)">${it.min}</td>
+      <td><div style="display:flex;align-items:center;gap:6px"><div class="lbar" style="width:60px"><div class="lfill" style="width:${p}%;background:${vidaColor(p)}"></div></div><span style="font-size:11px;color:var(--muted)">${p}%</span></div></td>
+      <td>${estadoPill(it.estado)}</td>
+      <td><button class="btn btn-s" style="padding:3px 9px;font-size:11px" onclick="openEditItem('${it.id}')"><i class="ti ti-edit"></i></button></td>
+    </tr>`;}).join('')
+  }</tbody>`;
+}
+
+// ============ INVENTARIO ============
+function renderInv(){
+  const q=(document.getElementById('inv-search')||{}).value||'';
+  const fe=(document.getElementById('inv-filter-estado')||{}).value||'';
+  let filtered=items.filter(it=>{
+    const match=!q||[it.nombre,it.color,it.ubic,it.resp,it.id].some(v=>v&&v.toLowerCase().includes(q.toLowerCase()));
+    const estat=!fe||it.estado===fe;
+    return match&&estat;
+  });
+  document.getElementById('inv-count').textContent=`(${filtered.length} de ${items.length})`;
+  // KPIs
+  const total=items.reduce((s,i)=>s+i.stock,0);
+  const criticos=items.filter(i=>i.stock<=i.min).length;
+  const vencidos=items.filter(i=>vidaPct(i)<=0).length;
+  const val=items.reduce((s,i)=>s+i.costo*i.stock,0);
+  document.getElementById('inv-kpis').innerHTML=`
+    <div class="kpi g"><div class="kpi-l">Total en stock</div><div class="kpi-v">${total}</div></div>
+    <div class="kpi ${criticos>0?'r':''}"><div class="kpi-l">Críticos</div><div class="kpi-v" style="color:${criticos>0?'var(--red)':'var(--green)'}">${criticos}</div></div>
+    <div class="kpi ${vencidos>0?'r':''}"><div class="kpi-l">Vencidos</div><div class="kpi-v" style="color:${vencidos>0?'var(--red)':'var(--green)'}">${vencidos}</div></div>
+    <div class="kpi"><div class="kpi-l">Valor total</div><div class="kpi-v" style="font-size:20px">$${val.toFixed(0)}</div></div>
+  `;
+  // Table
+  document.getElementById('inv-body').innerHTML=filtered.length?filtered.map(it=>{const p=vidaPct(it);return`<tr>
+    <td style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">${it.id}</td>
+    <td><b>${it.nombre}</b>${it.prov?`<div style="font-size:10px;color:var(--muted)">${it.prov}</div>`:''}</td>
+    <td><span class="cdot" style="background:${it.hex}"></span>${it.color}</td>
+    <td><span style="color:${stockColor(it)};font-weight:700;font-size:15px">${it.stock}</span></td>
+    <td style="color:var(--muted)">${it.min}</td>
+    <td>${it.ubic}</td>
+    <td>${it.resp}</td>
+    <td><div style="display:flex;align-items:center;gap:6px;min-width:90px"><div class="lbar" style="width:65px"><div class="lfill" style="width:${p}%;background:${vidaColor(p)}"></div></div><span style="font-size:11px;color:var(--muted)">${p}%</span></div></td>
+    <td>${estadoPill(it.estado)}</td>
+    <td>
+      <div style="display:flex;gap:4px">
+        <button class="btn btn-s" style="padding:4px 9px;font-size:11px" onclick="openEditItem('${it.id}')" title="Editar"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-p" style="padding:4px 9px;font-size:11px;background:rgba(72,187,120,.15);color:var(--green);border:1px solid rgba(72,187,120,.25)" onclick="openStock('${it.id}')" title="Ajustar stock"><i class="ti ti-plus-minus"></i></button>
+      </div>
+    </td>
+  </tr>`}).join(''):`<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--muted)">No se encontraron implementos</td></tr>`;
+}
+
+// ============ MAPA ============
+function renderMapa(){
+  const grid=document.getElementById('plant-grid');
+  const byLinea={};
+  items.forEach(it=>{ const k=it.ubic; byLinea[k]=(byLinea[k]||0)+it.stock; });
+  function zoneStatus(linea){
+    const its=items.filter(i=>i.ubic===linea.nombre);
+    if(its.some(i=>i.stock<=i.min&&i.min>0)) return 'r';
+    if(its.some(i=>i.stock<=i.min*1.5&&i.min>0)) return 'y';
+    return linea.estado==='b'?'b':'g';
+  }
+  // Separate cuarto de aseo and lines
+  const cuarto=lineas.find(l=>l.id==='CA')||lineas[0];
+  const lineasProd=lineas.filter(l=>l.id!=='CA');
+  const extra=lineas.filter(l=>l.id!=='CA'&&l.id!=='L1'&&l.id!=='L2');
+
+  // Build HTML: cuarto top center, lines below, extras after
+  let html='';
+
+  // Row 1: Cuarto de Aseo spanning full width
+  if(cuarto){
+    const st=zoneStatus(cuarto);
+    const cnt=byLinea[cuarto.nombre]||0;
+    html+=`<div class="pzone pz-b" onclick="openZoneDetail('${cuarto.id}')" style="grid-column:1/-1;min-height:80px">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div>
+          <div class="pzname" style="font-size:15px"><i class="ti ti-building-warehouse"></i> ${cuarto.nombre}</div>
+          <div style="font-size:11px;color:var(--muted)">Origen de distribución · Responsable: ${cuarto.resp}</div>
+        </div>
+        <div style="text-align:center">
+          <div class="pzcount" style="color:var(--accent)">${cnt}</div>
+          <div style="font-size:10px;color:var(--muted)">uds disponibles</div>
+        </div>
+        <button class="btn btn-p" style="font-size:11px;padding:6px 14px" onclick="event.stopPropagation();goPage('movimientos')"><i class="ti ti-arrow-right"></i> Distribuir a línea</button>
+      </div>
+    </div>`;
+  }
+
+  // Arrow row
+  html+=`<div style="grid-column:1/-1;display:flex;justify-content:space-around;align-items:center;padding:4px 0;pointer-events:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.5">
+      <div style="width:2px;height:20px;background:var(--accent)"></div>
+      <i class="ti ti-chevron-down" style="color:var(--accent);font-size:14px"></i>
+      <div style="font-size:10px;color:var(--muted)">Línea 1</div>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.5">
+      <div style="width:2px;height:20px;background:var(--accent)"></div>
+      <i class="ti ti-chevron-down" style="color:var(--accent);font-size:14px"></i>
+      <div style="font-size:10px;color:var(--muted)">Línea 2</div>
+    </div>
+  </div>`;
+
+  // Row 2+: Línea 1 and Línea 2 side by side
+  const l1=lineas.find(l=>l.id==='L1');
+  const l2=lineas.find(l=>l.id==='L2');
+  [l1,l2].filter(Boolean).forEach(l=>{
+    const st=zoneStatus(l);
+    const cnt=byLinea[l.nombre]||0;
+    const alerts_z=items.filter(i=>i.ubic===l.nombre&&i.stock<=i.min&&i.min>0).length;
+    html+=`<div class="pzone pz-${st}" onclick="openZoneDetail('${l.id}')">
+      <div class="pzname">${alerts_z>0?'<i class="ti ti-alert-triangle"></i> ':''} ${l.nombre}</div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px">
+        <div><div class="pzcount">${cnt}</div><div style="font-size:10px;color:var(--muted)">uds asignadas</div></div>
+        <div style="text-align:right;font-size:10px;color:var(--muted)">${l.resp}${alerts_z>0?`<br><span style="color:var(--red)">${alerts_z} críticos</span>`:''}</div>
+      </div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px">Máquinas</div>
+      <div class="mchips">${(l.maquinas||[]).map(m=>`<span class="mc" onclick="event.stopPropagation();openMaq('${m}','${l.id}')">${m}</span>`).join('')}</div>
+    </div>`;
+  });
+
+  // Extra lines if any
+  extra.forEach(l=>{
+    const st=zoneStatus(l);
+    const cnt=byLinea[l.nombre]||0;
+    const alerts_z=items.filter(i=>i.ubic===l.nombre&&i.stock<=i.min&&i.min>0).length;
+    html+=`<div class="pzone pz-${st}" onclick="openZoneDetail('${l.id}')">
+      <div class="pzname">${alerts_z>0?'<i class="ti ti-alert-triangle"></i> ':''} ${l.nombre}</div>
+      <div><div class="pzcount">${cnt}</div><div style="font-size:10px;color:var(--muted)">uds asignadas</div></div>
+      <div class="mchips">${(l.maquinas||[]).map(m=>`<span class="mc" onclick="event.stopPropagation();openMaq('${m}','${l.id}')">${m}</span>`).join('')}</div>
+    </div>`;
+  });
+
+  grid.innerHTML=html;
+}
+
+function openZoneDetail(lid){
+  const l=lineas.find(x=>x.id===lid);if(!l)return;
+  const its=items.filter(i=>i.ubic===l.nombre);
+  document.getElementById('maq-title').innerHTML=`<span>${l.nombre}</span><button class="mclose" onclick="closeModal('modal-maq')"><i class="ti ti-x"></i> Cerrar</button>`;
+  document.getElementById('maq-content').innerHTML=`
+    <div class="drow"><span class="dk">Responsable</span><span class="dv">${l.resp}</span></div>
+    <div class="drow"><span class="dk">Implementos en zona</span><span class="dv">${its.reduce((s,i)=>s+i.stock,0)} uds en ${its.length} tipos</span></div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.05)">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px">Implementos asignados</div>
+      ${its.length?its.map(it=>{const p=vidaPct(it);return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
+        <span class="cdot" style="background:${it.hex}"></span>
+        <span style="flex:1"><b>${it.nombre}</b> <span style="color:var(--muted)">${it.color}</span></span>
+        <span style="color:${stockColor(it)};font-weight:700">${it.stock}</span>
+        <div class="lbar" style="width:50px"><div class="lfill" style="width:${p}%;background:${vidaColor(p)}"></div></div>
+      </div>`;}).join(''):`<div style="color:var(--muted);font-size:13px;padding:10px 0">Sin implementos asignados en esta zona</div>`}
+    </div>
+    <div class="btnrow" style="margin-top:14px">
+      <button class="btn btn-p" style="flex:1;font-size:12px" onclick="closeModal('modal-maq');goPage('movimientos')"><i class="ti ti-plus"></i> Registrar entrega</button>
+      <button class="btn btn-s" style="flex:1;font-size:12px" onclick="closeModal('modal-maq');goPage('inventario')"><i class="ti ti-package"></i> Ver inventario</button>
+    </div>
+  `;
+  showModal('modal-maq');
+}
+
+function openMaq(maq,lid){
+  const l=lineas.find(x=>x.id===lid);
+  const its=items.filter(i=>i.ubic===(l?l.nombre:''));
+  document.getElementById('maq-title').innerHTML=`<span>Máquina: ${maq}</span><button class="mclose" onclick="closeModal('modal-maq')"><i class="ti ti-x"></i> Cerrar</button>`;
+  document.getElementById('maq-content').innerHTML=`
+    <div class="drow"><span class="dk">Zona</span><span class="dv">${l?l.nombre:'—'}</span></div>
+    <div class="drow"><span class="dk">Responsable</span><span class="dv">${l?l.resp:'—'}</span></div>
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.05)">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px">Implementos en zona</div>
+      ${its.length?its.slice(0,5).map(it=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:12px">
+        <span class="cdot" style="background:${it.hex}"></span><span style="flex:1">${it.nombre} ${it.color}</span>
+        <span style="color:${stockColor(it)};font-weight:700">${it.stock} uds</span>
+      </div>`).join(''):`<div style="color:var(--muted);font-size:12px;padding:8px 0">Sin implementos registrados</div>`}
+    </div>
+    <button class="btn btn-p" style="width:100%;margin-top:14px;font-size:12px" onclick="closeModal('modal-maq');goPage('movimientos')"><i class="ti ti-arrow-right"></i> Registrar movimiento aquí</button>
+  `;
+  showModal('modal-maq');
+}
+
+// ============ MOVIMIENTOS ============
+function renderMovs(){
+  // Fill selects
+  const sel=(id,opts)=>{ const el=document.getElementById(id);if(!el)return;el.innerHTML=opts; };
+  sel('mv-item', items.map(i=>`<option value="${i.id}">${i.nombre} ${i.color} — ${i.id}</option>`).join(''));
+  sel('mv-dest', ['<option value="Almacén Central">Almacén Central</option>',...lineas.map(l=>`<option value="${l.nombre}">${l.nombre}</option>`)].join(''));
+  sel('mv-resp', resps.map(r=>`<option value="${r.nombre}">${r.nombre} (${r.linea})</option>`).join(''));
+  // Timeline
+  renderTimeline();
+}
+function renderTimeline(){
+  const el=document.getElementById('mv-timeline');if(!el)return;
+  const sorted=[...movs].reverse().slice(0,20);
+  el.innerHTML=sorted.map(m=>`<div class="tline">
+    <div class="tdot" style="background:${m.color||'#63b3ed'}"></div>
+    <div style="flex:1"><div style="font-weight:500;color:var(--text)">${m.tipo} — ${m.item}</div>
+    <div style="color:var(--muted);font-size:11px;margin-top:2px">${m.dest} · ${m.resp}${m.cant>1?` · x${m.cant}`:''}</div>
+    ${m.nota?`<div style="color:var(--muted);font-size:10px;font-style:italic;margin-top:2px">${m.nota}</div>`:''}</div>
+    <div class="ttime">${m.hora}<br><span style="font-size:10px">${m.fecha}</span></div>
+  </div>`).join('');
+}
+function registrarMov(){
+  const tipo=document.getElementById('mv-tipo').value;
+  const iid=document.getElementById('mv-item').value;
+  const dest=document.getElementById('mv-dest').value;
+  const resp=document.getElementById('mv-resp').value;
+  const cant=parseInt(document.getElementById('mv-cant').value)||1;
+  const nota=document.getElementById('mv-comment').value;
+  const it=items.find(i=>i.id===iid);
+  if(!it){toast('⚠ Selecciona un implemento');return;}
+  const colorMap={Entrega:'#48bb78',Devolución:'#63b3ed',Baja:'#fc8181',Pérdida:'#f6ad55',Transferencia:'#63b3ed','Ajuste Stock':'#ecc94b'};
+  // Update stock
+  if(tipo==='Entrega'||tipo==='Baja'||tipo==='Pérdida'){
+    it.stock=Math.max(0,it.stock-cant);
+    if(tipo==='Baja'||tipo==='Pérdida') it.estado='baja';
+  }
+  if(tipo==='Devolución'){ it.stock+=cant; it.ubic='Almacén Central'; it.estado='disponible'; }
+  if(tipo==='Transferencia'){ it.ubic=dest; }
+  if(tipo==='Entrega'){ it.ubic=dest; it.resp=resp; it.estado='en uso'; }
+  if(tipo==='Ajuste Stock'){ it.stock=cant; }
+  const now=new Date();
+  movs.push({id:uid('MV'),tipo,item:`${it.nombre} ${it.color}`,dest,resp,cant,hora:now.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'}),fecha:hoy(),color:colorMap[tipo]||'#63b3ed',nota});
+  persist();
+  document.getElementById('mv-comment').value='';
+  document.getElementById('mv-cant').value='1';
+  renderTimeline();
+  toast(`✓ ${tipo} registrada correctamente`);
+}
+
+// ============ VIDA ÚTIL ============
+function renderVida(){
+  const sorted=[...items].sort((a,b)=>vidaPct(a)-vidaPct(b));
+  const vencidos=sorted.filter(i=>vidaPct(i)<=0).length;
+  const criticos=sorted.filter(i=>vidaPct(i)>0&&vidaPct(i)<=20).length;
+  const bajos=sorted.filter(i=>vidaPct(i)>20&&vidaPct(i)<=50).length;
+  document.getElementById('vida-kpis').innerHTML=`
+    <div class="kpi ${vencidos>0?'r':'g'}"><div class="kpi-l">Vencidos</div><div class="kpi-v" style="color:${vencidos>0?'var(--red)':'var(--green)'}">${vencidos}</div><div class="kpi-s">Dar de baja urgente</div></div>
+    <div class="kpi ${criticos>0?'r':''}"><div class="kpi-l">Críticos (&lt;20%)</div><div class="kpi-v" style="color:${criticos>0?'var(--red)':'var(--green)'}">${criticos}</div></div>
+    <div class="kpi ${bajos>0?'y':''}"><div class="kpi-l">Atención (20-50%)</div><div class="kpi-v" style="color:${bajos>0?'var(--yellow)':'var(--green)'}">${bajos}</div></div>
+    <div class="kpi g"><div class="kpi-l">En buen estado</div><div class="kpi-v" style="color:var(--green)">${items.length-vencidos-criticos-bajos}</div></div>
+  `;
+  document.getElementById('vida-list').innerHTML=sorted.slice(0,10).map(it=>{const p=vidaPct(it);return`<div class="vcard">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div><div style="font-size:13px;font-weight:500;color:var(--text)">${it.nombre} <span class="cdot" style="background:${it.hex}"></span>${it.color}</div>
+      <div style="font-size:11px;color:var(--muted)">${it.ubic} · ${it.diasUso}/${it.vidaTotal} días</div></div>
+      <div style="font-family:var(--font-display);font-size:18px;font-weight:700;color:${vidaColor(p)}">${p}%</div>
+    </div>
+    <div class="lbar" style="height:8px"><div class="lfill" style="width:${p}%;background:${vidaColor(p)}"></div></div>
+    ${p<=20?`<div style="margin-top:6px;font-size:11px;color:${p<=0?'var(--red)':'var(--yellow)'}"><i class="ti ti-alert-triangle"></i> ${p<=0?'¡VENCIDO — Dar de baja inmediatamente!':'Programar reemplazo en los próximos días'}</div>`:''}
+  </div>`}).join('');
+  // Bars by area
+  const byArea={};
+  items.forEach(it=>{ const k=it.ubic; const p=vidaPct(it); if(!byArea[k]){byArea[k]=[]}; byArea[k].push(100-p); });
+  const avgByArea=Object.entries(byArea).map(([k,vs])=>([k,Math.round(vs.reduce((a,b)=>a+b,0)/vs.length)])).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const cls=['b4','b4','b3','b3','b2','b2'];
+  document.getElementById('vida-bars').innerHTML=avgByArea.map(([l,v],i)=>`
+    <div class="brow"><span class="blabel">${l.split('—')[0].trim()}</span><div class="btrack"><div class="bfill ${cls[i]}" style="width:${v}%">${v}%</div></div></div>
+  `).join('');
+  // Recommendation
+  const highest=avgByArea[0];
+  document.getElementById('vida-rec').textContent=highest?
+    `Mayor desgaste en ${highest[0].split('—')[0].trim()} (${highest[1]}% promedio). Revisar frecuencia de reemplazo en esa área. ${vencidos>0?`${vencidos} implementos vencidos requieren baja inmediata.`:''} ${criticos>0?`${criticos} implementos en estado crítico, programar reemplazo en 1-3 días.`:''}`
+    :'Todos los implementos en buen estado.';
+}
+
+// ============ ALERTAS ============
+function renderAlertas(){
+  const al=alertas();
+  document.getElementById('notif-count').textContent=al.length;
+  document.getElementById('nav-badge').textContent=al.length;
+  const r=al.filter(a=>a.tipo==='r').length;
+  const y=al.filter(a=>a.tipo==='y').length;
+  document.getElementById('alert-kpis').innerHTML=`
+    <div class="kpi r"><div class="kpi-l">Críticas</div><div class="kpi-v" style="color:var(--red)">${r}</div></div>
+    <div class="kpi y"><div class="kpi-l">Advertencias</div><div class="kpi-v" style="color:var(--yellow)">${y}</div></div>
+    <div class="kpi"><div class="kpi-l">Total activas</div><div class="kpi-v">${al.length}</div></div>
+    <div class="kpi g"><div class="kpi-l">Ítems sin alertas</div><div class="kpi-v" style="color:var(--green)">${items.length-al.filter((a,i,self)=>self.findIndex(b=>b.item===a.item)===i).length}</div></div>
+  `;
+  document.getElementById('alert-time').textContent='Actualizado ahora';
+  document.getElementById('alerts-list').innerHTML=al.length?al.map(a=>`
+    <div class="aitem a-${a.tipo}">
+      <div class="aicon"><i class="ti ${a.icon}"></i></div>
+      <div style="flex:1">
+        <div style="font-weight:600;color:var(--${a.tipo==='r'?'red':'yellow'});font-size:13px">${a.titulo}</div>
+        <div style="color:var(--muted);font-size:11px;margin-top:3px">${a.desc}</div>
+      </div>
+      ${a.item?`<button class="btn btn-s" style="font-size:11px;padding:4px 10px;flex-shrink:0" onclick="openEditItem('${a.item}')"><i class="ti ti-edit"></i> Editar</button>`:''}
+    </div>`).join(''):`<div style="text-align:center;padding:32px;color:var(--green)"><i class="ti ti-circle-check" style="font-size:40px"></i><div style="font-size:16px;margin-top:10px;font-weight:600">Sin alertas activas</div><div style="color:var(--muted);font-size:13px;margin-top:4px">Todos los implementos en buen estado</div></div>`;
+}
+
+// ============ REPORTES ============
+function renderReportes(){
+  const reps=[
+    {icon:'ti-file-analytics',color:'var(--accent)',title:'Consumo por Línea',sub:'Implementos por zona'},
+    {icon:'ti-users',color:'var(--green)',title:'Consumo por Persona',sub:'Responsables'},
+    {icon:'ti-currency-dollar',color:'var(--yellow)',title:'Costos',sub:'Valor del inventario'},
+    {icon:'ti-clock-hour-3',color:'var(--orange)',title:'Vida Útil',sub:'Estado por implemento'},
+    {icon:'ti-history',color:'var(--accent2)',title:'Historial',sub:'Todos los movimientos'},
+    {icon:'ti-shield-check',color:'var(--green)',title:'Auditoría HACCP',sub:'Colores y trazabilidad'},
+  ];
+  document.getElementById('rep-grid').innerHTML=reps.map(r=>`<div class="rcard">
+    <div class="ricon"><i class="ti ${r.icon}" style="color:${r.color}"></i></div>
+    <div class="rtitle">${r.title}</div>
+    <div class="rsub">${r.sub}</div>
+    <button class="btn btn-p" style="width:100%;font-size:12px" onclick="exportReport('${r.title}')"><i class="ti ti-download"></i> Descargar PDF</button>
+  </div>`).join('');
+}
+function exportReport(name){
+  toast(`⬇ Generando "${name}"... (integrar con backend PDF)`);
+}
+
+// ============ CRUD ITEMS ============
+function fillLineasSelect(selId, selected){
+  const el=document.getElementById(selId);if(!el)return;
+  el.innerHTML=lineas.map(l=>`<option value="${l.nombre}" ${selected===l.nombre?'selected':''}>${l.nombre}</option>`).join('');
+}
+function fillRespsSelect(selId, selected){
+  const el=document.getElementById(selId);if(!el)return;
+  el.innerHTML=['—Sin asignar—',...resps.map(r=>r.nombre)].map(n=>`<option value="${n}" ${selected===n?'selected':''}>${n}</option>`).join('');
+}
+
+function openAddItem(){
+  document.getElementById('mitem-title').textContent='Nuevo implemento';
+  document.getElementById('edit-id').value='';
+  document.getElementById('btn-del-item').style.display='none';
+  ['f-nombre','f-stock','f-min','f-vida','f-dias','f-prov','f-costo'].forEach(id=>{
+    const el=document.getElementById(id);if(el){el.value=id==='f-stock'?'1':id==='f-min'?'5':id==='f-vida'?'30':id==='f-dias'?'0':id==='f-costo'?'0':'';}
+  });
+  document.getElementById('f-estado').value='disponible';
+  fillLineasSelect('f-ubic','');
+  fillRespsSelect('f-resp','');
+  showModal('modal-item');
+}
+
+function openEditItem(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  document.getElementById('mitem-title').textContent='Editar: '+it.nombre;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('btn-del-item').style.display='';
+  document.getElementById('f-nombre').value=it.nombre;
+  document.getElementById('f-stock').value=it.stock;
+  document.getElementById('f-min').value=it.min;
+  document.getElementById('f-vida').value=it.vidaTotal;
+  document.getElementById('f-dias').value=it.diasUso;
+  document.getElementById('f-prov').value=it.prov||'';
+  document.getElementById('f-costo').value=it.costo||0;
+  document.getElementById('f-estado').value=it.estado;
+  // Color
+  const sel=document.getElementById('f-color');
+  for(let o of sel.options){if(o.value===it.color){o.selected=true;break;}}
+  fillLineasSelect('f-ubic',it.ubic);
+  fillRespsSelect('f-resp',it.resp);
+  showModal('modal-item');
+}
+
+function saveItem(){
+  const eid=document.getElementById('edit-id').value;
+  const colorSel=document.getElementById('f-color');
+  const colorOpt=colorSel.options[colorSel.selectedIndex];
+  const data={
+    nombre:document.getElementById('f-nombre').value.trim(),
+    color:colorOpt.value,
+    hex:colorOpt.getAttribute('data-hex')||'#ccc',
+    stock:parseInt(document.getElementById('f-stock').value)||0,
+    min:parseInt(document.getElementById('f-min').value)||0,
+    vidaTotal:parseInt(document.getElementById('f-vida').value)||30,
+    diasUso:parseInt(document.getElementById('f-dias').value)||0,
+    ubic:document.getElementById('f-ubic').value,
+    resp:document.getElementById('f-resp').value,
+    estado:document.getElementById('f-estado').value,
+    prov:document.getElementById('f-prov').value.trim(),
+    costo:parseFloat(document.getElementById('f-costo').value)||0,
+  };
+  if(!data.nombre){toast('⚠ Escribe el nombre del implemento');return;}
+  if(eid){
+    const idx=items.findIndex(i=>i.id===eid);
+    if(idx>=0) items[idx]={...items[idx],...data};
+    toast('✓ Implemento actualizado correctamente');
+  } else {
+    data.id=uid('IMP');
+    items.push(data);
+    toast('✓ Implemento agregado al inventario');
+  }
+  persist();
+  closeModal('modal-item');
+  renderInv();
+}
+
+function deleteItem(){
+  const eid=document.getElementById('edit-id').value;
+  if(!eid)return;
+  if(!confirm('¿Seguro que deseas eliminar este implemento?'))return;
+  items=items.filter(i=>i.id!==eid);
+  persist();
+  closeModal('modal-item');
+  toast('✓ Implemento eliminado');
+  renderInv();
+}
+
+// ============ STOCK ADJUST ============
+function openStock(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  document.getElementById('stock-title').innerHTML=`<span>Ajustar stock — ${it.nombre} ${it.color}</span><button class="mclose" onclick="closeModal('modal-stock')"><i class="ti ti-x"></i> Cerrar</button>`;
+  document.getElementById('stock-id').value=id;
+  document.getElementById('stock-val').value=it.stock;
+  document.getElementById('stock-nota').value='';
+  showModal('modal-stock');
+}
+function saveStock(){
+  const id=document.getElementById('stock-id').value;
+  const val=parseInt(document.getElementById('stock-val').value)||0;
+  const nota=document.getElementById('stock-nota').value;
+  const it=items.find(i=>i.id===id);if(!it)return;
+  const diff=val-it.stock;
+  it.stock=val;
+  // Log movement
+  if(diff!==0){
+    movs.push({id:uid('MV'),tipo:'Ajuste Stock',item:`${it.nombre} ${it.color}`,dest:it.ubic,resp:'Sistema',cant:Math.abs(diff),hora:new Date().toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'}),fecha:hoy(),color:'#ecc94b',nota:nota||`Ajuste ${diff>0?'+'+diff:diff}`});
+  }
+  persist();
+  closeModal('modal-stock');
+  toast(`✓ Stock actualizado: ${val} unidades`);
+  renderInv();
+}
+
+// ============ LINEAS CRUD ============
+function openAddLinea(){
+  fillRespsSelect('nl-resp','');
+  showModal('modal-linea');
+}
+function saveLinea(){
+  const nombre=document.getElementById('nl-nombre').value.trim();
+  if(!nombre){toast('⚠ Escribe el nombre de la zona');return;}
+  const maqRaw=document.getElementById('nl-maquinas').value;
+  const maquinas=maqRaw.split(',').map(m=>m.trim()).filter(Boolean);
+  lineas.push({id:uid('L'),nombre,estado:document.getElementById('nl-estado').value,resp:document.getElementById('nl-resp').value,maquinas});
+  persist();
+  closeModal('modal-linea');
+  toast(`✓ Zona "${nombre}" agregada`);
+  renderMapa();
+}
+function openDelLinea(){
+  const el=document.getElementById('del-linea-sel');
+  el.innerHTML=lineas.map(l=>`<option value="${l.id}">${l.nombre}</option>`).join('');
+  showModal('modal-del-linea');
+}
+function deleteLinea(){
+  const id=document.getElementById('del-linea-sel').value;
+  if(!id)return;
+  const l=lineas.find(x=>x.id===id);
+  if(!confirm(`¿Eliminar la zona "${l?l.nombre:''}"? Los implementos asignados quedarán sin zona.`))return;
+  lineas=lineas.filter(x=>x.id!==id);
+  persist();
+  closeModal('modal-del-linea');
+  toast('✓ Zona eliminada');
+  renderMapa();
+}
+
+// ============ EXPORT CSV ============
+function exportCSV(){
+  const header=['ID','Nombre','Color HACCP','Stock','Stock Mínimo','Ubicación','Responsable','Vida Útil %','Estado','Proveedor','Costo'];
+  const rows=items.map(it=>[it.id,it.nombre,it.color,it.stock,it.min,it.ubic,it.resp,vidaPct(it)+'%',it.estado,it.prov||'',it.costo||0]);
+  const csv=[header,...rows].map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='inventario_cn_packaging.csv';a.click();
+  toast('✓ Archivo CSV descargado');
+}
+
+// ============ CLOCK ============
+function tick(){ document.getElementById('clk').textContent=new Date().toLocaleTimeString('es-EC'); }
+setInterval(tick,1000); tick();
+
+// ============ INIT ============
+renderDash();
+</script>
+</body>
+</html>
